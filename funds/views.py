@@ -5,5 +5,5 @@ from .serializers import FundSerializer
 
 
 class FundViewSet(viewsets.ModelViewSet):
-    queryset = Fund.objects.all()
+    queryset = Fund.objects.filter(deleted=False)
     serializer_class = FundSerializer
