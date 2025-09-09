@@ -1,5 +1,6 @@
 import base64
 import requests
+import os
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 from datetime import datetime
@@ -7,8 +8,8 @@ from datetime import datetime
 ANBIMA_API_URL = "https://api.anbima.com.br/feed/fundos/v2/fundos"
 
 def get_access_token():
-    client_id = "GUsTggx6TZ8f"
-    client_secret = "IiVjFqJcAXwp"
+    client_id = os.getenv("ANBIMA_CLIENT_ID")
+    client_secret = os.getenv("ANBIMA_CLIENT_SECRET")
     url = "https://api.anbima.com.br/oauth/access-token"
     auth_str = f"{client_id}:{client_secret}"
     b64_auth = base64.b64encode(auth_str.encode()).decode()
@@ -24,7 +25,7 @@ def get_access_token():
 
 def fetch_anbima_data():
     access_token = get_access_token()
-    url = "https://api.anbima.com.br/feed/fundos/v2/fundos"
+    url = ANBIMA_API_URL
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {access_token}"
