@@ -1,41 +1,49 @@
-version: "3.9"
 
-services:
-  db:
-    image: postgres:14
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-funds_db}
-      POSTGRES_USER: ${POSTGRES_USER:-funds_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-funds_pass}
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-funds_user} -d ${POSTGRES_DB:-funds_db}"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+  version: "3.9"
 
-  web:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    depends_on:
-      db:
-        condition: service_healthy
-    ports:
-      - "8000:8000"
-    volumes:
-      - .:/app
-      - static_volume:/app/staticfiles
-    command: >
-      gunicorn fiserv.wsgi:application
-      --bind 0.0.0.0:8000
-      --workers 3
-      --timeout 120
+  services:
+    db:
+      image: postgres:14
+      restart: unless-stopped
+      environment:
+        POSTGRES_DB: ${POSTGRES_DB:-funds_db}
+        POSTGRES_USER: ${POSTGRES_USER:-funds_user}
+        POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-funds_pass}
+      ports:
+        - "5432:5432"
+      volumes:
+        - pgdata:/var/lib/postgresql/data
+      healthcheck:
+        test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-funds_user} -d ${POSTGRES_DB:-funds_db}"]
+        interval: 5s
+        timeout: 3s
+        retries: 10
 
-volumes:
-  pgdata:
-  static_volume:
+    backend:
+      build: .
+      restart: unless-stopped
+      env_file: .env
+      depends_on:
+        db:
+          condition: service_healthy
+      ports:
+        - "8000:8000"
+      volumes:
+        - .:/app
+      command: >
+        gunicorn fiserv.wsgi:application
+        --bind 0.0.0.0:8000
+        --workers 3
+        --timeout 120
+
+    frontend:
+      build:
+        context: ./frontend
+      restart: unless-stopped
+      ports:
+        - "3000:3000"
+      depends_on:
+        - backend
+
+  volumes:
+    pgdata:
