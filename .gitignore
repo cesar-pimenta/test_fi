@@ -1,3 +1,29 @@
+# Next.js
+.next/
+out/
+node_modules/
+/.env*
+/.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+coverage/
+/.vscode
+/.idea
+/.vercel
+/.turbo
+/.swc/
+/.cache/
+dist/
+static/
+build/
+*.local
+*.sublime-workspace
+*.sublime-project
 # Python
 __pycache__/
 *.py[cod]
@@ -41,3 +67,4 @@ Pipfile.lock
 
 # Outros
 *.sqlite3
+
